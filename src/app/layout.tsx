@@ -1,20 +1,25 @@
-import type { Metadata } from 'next'
-import { spaceMono } from './fonts'
-import { getSite } from '@/lib/site'
+import type { Metadata, Viewport } from 'next'
+import { caveat, garamond, spaceMono } from './fonts'
 import './globals.css'
 
-export function generateMetadata(): Metadata {
-  const site = getSite()
-  return { title: site.fullName, description: site.tagline }
+export const metadata: Metadata = {
+  title: 'Eddie Wang',
+  description: 'Computer Science student at the University of Waterloo, Software Lead at UW Orbital.',
+  icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }, { url: '/favicon.png', type: 'image/png' }] },
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: '#b98d5e',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={spaceMono.variable}>
-      <head>
-        <link rel="icon" type="image/png" href="/favicon.png" />
-      </head>
-      <body className="font-sans">{children}</body>
+    <html lang="en" className={`${garamond.variable} ${caveat.variable} ${spaceMono.variable}`}>
+      <body>{children}</body>
     </html>
   )
 }

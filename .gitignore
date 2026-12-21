@@ -38,3 +38,6 @@ pnpm-debug.log*
 # TypeScript build info
 *.tsbuildinfo
 next-env.d.ts
+
+# corkboard local storage (used when no Blob token is set)
+/.data/

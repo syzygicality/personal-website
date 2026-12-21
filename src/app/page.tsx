@@ -1,41 +1,15 @@
-import About from '@/components/About'
-import AsciiBackground from '@/components/AsciiBackground'
-import Experience from '@/components/Experience'
-import Graph from '@/components/Graph'
-import Hero from '@/components/Hero'
-import Nav from '@/components/Nav'
-import Projects from '@/components/Projects'
-import { ViewProvider, ViewSwitch } from '@/components/ViewContext'
-import ViewToggle from '@/components/ViewToggle'
-import { getSite } from '@/lib/site'
+import type { Metadata } from 'next'
+import BoardApp from '@/components/board/BoardApp'
+import { getBoard } from '@/lib/server/board'
 
-function Ruler() {
-  return <div className="wrap"><div aria-hidden="true" className="ruler" /></div>
+// Render with the live board on every request (it changes without a redeploy).
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const meta = (await getBoard())?.meta
+  return meta?.title ? { title: meta.title, description: meta.description } : {}
 }
 
-export default function Home() {
-  const site = getSite()
-
-  return (
-    <ViewProvider>
-      <Nav fullName={site.fullName} />
-      <div id="top" />
-      <ViewToggle />
-      <ViewSwitch
-        normal={
-          <div className="relative">
-            <AsciiBackground boundsId="hero" />
-            <Hero site={site} />
-            <About paragraphs={site.about} />
-            <Ruler />
-            <Experience site={site} />
-            <Ruler />
-            <Projects projects={site.projects} perRow={site.projectsPerRow} />
-            <footer className="relative z-2 h-30 bg-ink" />
-          </div>
-        }
-        graph={<Graph site={site} />}
-      />
-    </ViewProvider>
-  )
+export default async function Home() {
+  return <BoardApp initial={await getBoard()} />
 }
