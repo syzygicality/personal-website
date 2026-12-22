@@ -5,7 +5,7 @@ import './globals.css'
 export const metadata: Metadata = {
   title: 'Eddie Wang',
   description: 'Computer Science student at the University of Waterloo, Software Lead at UW Orbital.',
-  icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }, { url: '/favicon.png', type: 'image/png' }] },
+  icons: { icon: [{ url: '/favicon.png', type: 'image/png' }], apple: '/favicon.png' },
 }
 
 export const viewport: Viewport = {
