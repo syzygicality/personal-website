@@ -444,6 +444,18 @@ export default function BoardApp({ admin = false, initial }: { admin?: boolean; 
     [editable, patchItem],
   )
 
+  const onPinMove = useCallback(
+    (id: string, spot: { x: number; y: number } | null, phase: Phase) => {
+      if (!editable) return
+      if (phase === 'start') {
+        past.current = [...past.current.slice(-79), boardRef.current!]
+        future.current = []
+        bumpHistory(n => n + 1)
+      } else if (phase === 'move' && spot) patchItem(id, { pin: spot }, false)
+    },
+    [editable, patchItem],
+  )
+
   const onPin = useCallback(
     (id: string) => {
       const b = boardRef.current
@@ -466,9 +478,21 @@ export default function BoardApp({ admin = false, initial }: { admin?: boolean; 
       const n = cycle.current.get(id) ?? 0
       cycle.current.set(id, n + 1)
       const target = b.items.find(i => i.id === order[n % order.length])
-      if (target) goItem(target, { from: id })
+      if (!target) return
+      cycle.current.delete(target.id) // arriving fresh: its first click leads onward
+      goItem(target, { from: id })
     },
     [editable, threadMode, armed, tie, goItem],
+  )
+
+  const onGoto = useCallback(
+    (id: string, from: string) => {
+      const target = boardRef.current?.items.find(i => i.id === id)
+      if (!target) return
+      cycle.current.delete(target.id)
+      goItem(target, { from })
+    },
+    [goItem],
   )
 
   // ─── Admin sign-in ───
@@ -587,11 +611,14 @@ export default function BoardApp({ admin = false, initial }: { admin?: boolean; 
         ready={ready}
         selected={selectedItem?.id ?? null}
         armed={armed}
+        threading={threadMode}
         cameraRef={cameraRef}
         onPin={onPin}
+        onGoto={onGoto}
         onSelect={editable ? setSelected : undefined}
         onMove={onMove}
         onResize={onResize}
+        onPinMove={onPinMove}
         onDropFiles={onDropFiles}
       />
       <div className="vignette" aria-hidden="true" />

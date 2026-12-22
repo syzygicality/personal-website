@@ -1,10 +1,10 @@
 'use client'
 
-import { type MutableRefObject, useEffect, useMemo, useRef } from 'react'
-import { type Board, type BoardItem, MAX_WIDTH, MIN_WIDTH } from '@/lib/board'
+import { type MutableRefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type Board, type BoardItem, type PinSpot, MAX_WIDTH, MIN_WIDTH, toPinSpot } from '@/lib/board'
 import { Camera, corkTile } from '@/lib/camera'
 import Note from './Note'
-import { Pins, Threads } from './Strings'
+import { type Heights, Pins, Threads } from './Strings'
 
 export type Phase = 'start' | 'move' | 'end'
 
@@ -14,18 +14,24 @@ type Props = {
   ready: boolean
   selected: string | null
   armed: string | null
+  /** String mode: pins are for tying, not moving. */
+  threading?: boolean
   cameraRef: MutableRefObject<Camera | null>
   onPin: (id: string) => void
+  /** A destination picked from a pin's popover. */
+  onGoto?: (id: string, from: string) => void
   onSelect?: (id: string | null) => void
   onMove?: (id: string, x: number, y: number, phase: Phase) => void
   onResize?: (id: string, w: number, phase: Phase) => void
+  onPinMove?: (id: string, spot: PinSpot | null, phase: Phase) => void
   onDropFiles?: (files: File[], at: { x: number; y: number }) => void
 }
 
 type Pt = { x: number; y: number }
 type Gesture =
   | { type: 'pan'; last: Pt; start: Pt; moved: boolean; samples: { t: number; x: number; y: number }[]; onNote: boolean }
-  | { type: 'pin'; id: string; start: Pt }
+  | { type: 'pin'; id: string; start: Pt; movable: boolean }
+  | { type: 'pinDrag'; id: string; start: Pt; el: HTMLElement }
   | { type: 'drag'; id: string; start: Pt; x0: number; y0: number; moved: boolean }
   | { type: 'resize'; id: string; start: Pt; w0: number; moved: boolean }
   | { type: 'pinch'; dist: number; mid: Pt }
@@ -44,6 +50,29 @@ export default function Viewport(props: Props) {
   const byId = useMemo(() => new Map(board.items.map(i => [i.id, i])), [board.items])
   const byIdRef = useRef(byId)
   byIdRef.current = byId
+
+  // Notes rotate around their centre, so pins and strings need each note's height.
+  const [heights, setHeights] = useState<Heights>({})
+  const heightsRef = useRef(heights)
+  heightsRef.current = heights
+  const observer = useRef<ResizeObserver | null>(null)
+  useLayoutEffect(() => {
+    const read = (els: Iterable<Element>) =>
+      setHeights(prev => {
+        let next = prev
+        for (const el of els) {
+          const id = (el as HTMLElement).dataset.item
+          const h = (el as HTMLElement).offsetHeight
+          if (id && h && prev[id] !== h) next = next === prev ? { ...prev, [id]: h } : Object.assign(next, { [id]: h })
+        }
+        return next
+      })
+    observer.current ??= new ResizeObserver(entries => read(entries.map(e => e.target)))
+    const els = worldRef.current?.querySelectorAll('[data-item]') ?? []
+    els.forEach(el => observer.current!.observe(el))
+    read(els)
+  }, [board.items])
+  useEffect(() => () => observer.current?.disconnect(), [])
 
   useEffect(() => {
     const vp = viewportRef.current!
@@ -79,8 +108,22 @@ export default function Viewport(props: Props) {
       const dy = e.clientY - g.start.y
       const far = Math.hypot(dx, dy) > TAP
       if (g.type === 'pin') {
-        if (far) g = { type: 'pan', start: g.start, last: g.start, moved: false, samples: [], onNote: true }
-        else return
+        if (!far) return
+        if (g.movable) {
+          const el = vp.querySelector<HTMLElement>(`[data-pin="${CSS.escape(g.id)}"]`)
+          if (!el) return
+          el.classList.add('is-dragging')
+          p.onPinMove?.(g.id, null, 'start')
+          g = { type: 'pinDrag', id: g.id, start: g.start, el }
+        } else g = { type: 'pan', start: g.start, last: g.start, moved: false, samples: [], onNote: true }
+      }
+      if (g.type === 'pinDrag') {
+        const item = byIdRef.current.get(g.id)
+        if (!item) return
+        const l = cam.local(e.clientX, e.clientY)
+        const h = heightsRef.current[item.id] ?? item.w
+        p.onPinMove?.(g.id, toPinSpot(item, h, cam.toWorld(l.x, l.y)), 'move')
+        return
       }
       if (g.type === 'pan') {
         if (!g.moved && !far) return
@@ -132,6 +175,10 @@ export default function Viewport(props: Props) {
       } else if (done.type === 'pin') {
         suppressClick.current = true
         p.onPin(done.id)
+      } else if (done.type === 'pinDrag') {
+        suppressClick.current = true
+        done.el.classList.remove('is-dragging')
+        p.onPinMove?.(done.id, null, 'end')
       } else if (done.type === 'drag') {
         if (done.moved) {
           suppressClick.current = true
@@ -157,8 +204,8 @@ export default function Viewport(props: Props) {
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return
       const t = e.target as HTMLElement
-      if (t.closest('input, textarea, select, [contenteditable="true"], [data-ui]')) return
       if (pointers.size === 0) suppressClick.current = false
+      if (t.closest('input, textarea, select, [contenteditable="true"], [data-ui]')) return
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       if (e.pointerType === 'mouse') {
         // No text selection while dragging; but still let a focused field blur.
@@ -181,7 +228,7 @@ export default function Viewport(props: Props) {
       const noteId = (t.closest('[data-item]') as HTMLElement | null)?.dataset.item
       const item: BoardItem | undefined = noteId ? byIdRef.current.get(noteId) : undefined
       if (e.button === 1) g = { type: 'pan', start, last: start, moved: false, samples: [], onNote: true }
-      else if (pin) g = { type: 'pin', id: pin, start }
+      else if (pin) g = { type: 'pin', id: pin, start, movable: p.admin && !p.threading }
       else if (p.admin && handle && byIdRef.current.get(handle)) g = { type: 'resize', id: handle, start, w0: byIdRef.current.get(handle)!.w, moved: false }
       else if (p.admin && item) {
         p.onSelect?.(item.id)
@@ -249,6 +296,11 @@ export default function Viewport(props: Props) {
         }
       }}
       onClick={e => {
+        const goto = (e.target as HTMLElement).closest('[data-goto]') as HTMLElement | null
+        if (goto?.dataset.goto && goto.dataset.from) {
+          ;(goto as HTMLButtonElement).blur()
+          return props.onGoto?.(goto.dataset.goto, goto.dataset.from)
+        }
         // Keyboard activation of a pin (pointer clicks are handled as gestures).
         if (e.detail !== 0) return
         const pin = (e.target as HTMLElement).closest('[data-pin]') as HTMLElement | null
@@ -276,8 +328,8 @@ export default function Viewport(props: Props) {
             <Note key={item.id} item={item} zIndex={i + 1} admin={admin} selected={selected === item.id} />
           ))}
         </div>
-        <Threads board={board} highlight={selected ?? armed} />
-        <Pins board={board} armed={armed} />
+        <Threads board={board} heights={heights} highlight={selected ?? armed} />
+        <Pins board={board} heights={heights} armed={armed} />
       </div>
     </div>
   )

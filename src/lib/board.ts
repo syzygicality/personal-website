@@ -7,6 +7,9 @@ export type StickyColor = 'butter' | 'blush' | 'sage' | 'sky' | 'peach'
 
 export type BoardImage = { url: string; alt?: string }
 
+/** Where the pin sits on a note, as fractions of its width and height (0 = left/top). */
+export type PinSpot = { x: number; y: number }
+
 export type BoardItem = {
   id: string
   kind: ItemKind
@@ -21,6 +24,7 @@ export type BoardItem = {
   image?: BoardImage
   href?: string
   home?: boolean
+  pin?: PinSpot
 }
 
 export type Thread = { id: string; from: string; to: string }
@@ -49,7 +53,7 @@ export const DEFAULT_WIDTH: Record<ItemKind, number> = { paper: 520, letter: 440
 export const MIN_WIDTH = 160
 export const MAX_WIDTH = 1400
 
-/** Distance from a note's top edge to its pin. Notes rotate around the pin, so it never moves. */
+/** Where a pin sits by default: centred, this far below the top edge. */
 export const PIN_Y = 16
 
 // Sprezzatura, standardised: every note hangs a little off true, but only by
@@ -119,6 +123,10 @@ export function sanitize(raw: unknown): Board | null {
       image: it.image && typeof it.image.url === 'string' && it.image.url ? { url: it.image.url, alt: text(it.image.alt) } : undefined,
       href: text(it.href),
       home: it.home === true || undefined,
+      pin:
+        it.pin && Number.isFinite(it.pin.x) && Number.isFinite(it.pin.y)
+          ? { x: Math.min(1, Math.max(0, it.pin.x)), y: Math.min(1, Math.max(0, it.pin.y)) }
+          : undefined,
     })
   }
   const threads: Thread[] = Array.isArray(r.threads)
@@ -142,6 +150,34 @@ export function threadsOf(board: Board, id: string) {
     .map(t => ({ thread: t, other: t.from === id ? t.to : t.from }))
 }
 
-export function pinPoint(item: BoardItem) {
-  return { x: item.x + item.w / 2, y: item.y + PIN_Y }
+// Notes rotate around their centre, so a pin's place on the board depends on
+// the note's height, which the page measures (h). Until it has, a guess.
+const guessH = (item: BoardItem) => item.w * 1.1
+
+/** The pin's position within the note, in px from its (unrotated) top-left corner. */
+export function pinLocal(item: BoardItem, h = guessH(item)) {
+  return item.pin ? { x: item.pin.x * item.w, y: item.pin.y * h } : { x: item.w / 2, y: Math.min(PIN_Y, h / 2) }
+}
+
+/** The pin's position on the board. */
+export function pinPoint(item: BoardItem, h = guessH(item)) {
+  const l = pinLocal(item, h)
+  const a = ((item.rotation ?? 0) * Math.PI) / 180
+  const dx = l.x - item.w / 2
+  const dy = l.y - h / 2
+  return {
+    x: item.x + item.w / 2 + dx * Math.cos(a) - dy * Math.sin(a),
+    y: item.y + h / 2 + dx * Math.sin(a) + dy * Math.cos(a),
+  }
+}
+
+/** A board point as a pin spot on the note (clamped to the note). */
+export function toPinSpot(item: BoardItem, h: number, p: { x: number; y: number }): PinSpot {
+  const a = (-(item.rotation ?? 0) * Math.PI) / 180
+  const dx = p.x - (item.x + item.w / 2)
+  const dy = p.y - (item.y + h / 2)
+  const lx = dx * Math.cos(a) - dy * Math.sin(a) + item.w / 2
+  const ly = dx * Math.sin(a) + dy * Math.cos(a) + h / 2
+  const clamp = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000
+  return { x: clamp(lx / item.w), y: clamp(ly / h) }
 }

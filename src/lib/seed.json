@@ -8,107 +8,243 @@
       "id": "home",
       "kind": "paper",
       "home": true,
-      "x": -340, "y": -420, "w": 680, "rotation": -0.6, "z": 10,
+      "x": -340,
+      "y": -380,
+      "w": 680,
+      "rotation": -0.6,
+      "z": 10,
+      "pin": {
+        "x": 0.045,
+        "y": 0.03
+      },
       "title": "Eddie Wang",
-      "image": { "url": "/headshot.png", "alt": "Eddie Wang" },
+      "image": {
+        "url": "/headshot.png",
+        "alt": "Eddie Wang"
+      },
       "body": "Computer Science student at the **University of Waterloo**, Software Lead at **UW Orbital**.\n\nHi, I'm Edison, but you can call me Eddie! I'm a second-year Computer Science student at the University of Waterloo, looking for my second co-op. I lead the software subteam at [UW Orbital](#uw-orbital), where we build ground station applications for our 6U satellite, from telemetry processing pipelines to fullstack mission control software. I most recently interned at the [Government of Ontario](#government-of-ontario) building a Playwright automation framework for CI/CD, simulating critical financial workflows and organizational processes.\n\nOutside of that I work on personal projects, shipping developer tools and AI applications. Currently, I'm working on building my homelab, a 3-node Kubernetes cluster, to deploy my projects, self-host useful applications, and develop DevOps experience. In total, my setup saves me over $1000/mo in cloud cost avoidance.\n\n---\n\n[GitHub](https://github.com/syzygicality) · [LinkedIn](https://linkedin.com/in/eddie-p-wang) · [Instagram](https://www.instagram.com/wanderings67) · [Email](mailto:eddie.wang1@uwaterloo.ca) · [Résumé](/Edison_Wang_Resume.pdf)"
     },
     {
       "id": "letter",
       "kind": "letter",
-      "x": -930, "y": -360, "w": 440, "rotation": -2.2, "z": 4,
+      "x": -890,
+      "y": -710,
+      "w": 430,
+      "rotation": 0.7,
+      "z": 5,
+      "pin": {
+        "x": 0.96,
+        "y": 0.05
+      },
       "title": "Dear visitor",
-      "body": "Thanks for stopping by. This is my corkboard: everything about me, pinned up where I can rearrange it.\n\nDrag to wander, scroll or pinch to zoom. Click any **pin** and the string will carry you to whatever it's tied to; click again to follow the next one.\n\nEvery note has its own address, so you can send someone straight to [Memento](#memento) or [my homelab](#yycirrus).\n\n— Eddie"
+      "body": "Thanks for stopping by. This is my corkboard: everything about me, pinned up where I can rearrange it.\n\nDrag to wander, scroll or pinch to zoom. Click a **pin** and its string carries you to the next note; keep clicking and it will walk you round the whole board.\n\nEvery note has its own address, so you can send someone straight to [Memento](#memento) or [my homelab](#yycirrus).\n\n— Eddie"
     },
     {
       "id": "toolbox",
       "kind": "sticky",
-      "color": "butter",
-      "x": -860, "y": 300, "w": 320, "rotation": 2.4, "z": 6,
+      "x": -780,
+      "y": -70,
+      "w": 320,
+      "rotation": -0.9,
+      "z": 7,
+      "pin": {
+        "x": 0.95,
+        "y": 0.95
+      },
       "title": "Toolbox",
+      "color": "butter",
       "body": "**Languages** Python, TypeScript, Go, JavaScript, SQL, C, Bash, HTML/CSS\n\n**Frameworks** FastAPI, Next.js, Django REST, React, Tailwind, SQLAlchemy, Pytest, Playwright\n\n**Tools** Git, Docker, Kubernetes, Azure, Linux, Postman, Claude Code\n\n**Databases** PostgreSQL, MongoDB, Redis, SQL Server"
     },
     {
       "id": "uw-orbital",
       "kind": "paper",
-      "x": 470, "y": -470, "w": 400, "rotation": 1.4, "z": 7,
+      "x": 470,
+      "y": -30,
+      "w": 400,
+      "rotation": -0.9,
+      "z": 8,
+      "pin": {
+        "x": 0.04,
+        "y": 0.96
+      },
       "title": "UW Orbital",
-      "image": { "url": "/logo-orbital.png", "alt": "UW Orbital logo" },
+      "image": {
+        "url": "/logo-orbital.png",
+        "alt": "UW Orbital logo"
+      },
       "body": "**Software Lead** · Sep 2025 – present\n\nLead the fullstack subteam building ground station software for our 3U satellite, placing 1st at CSDC-7. I worked across auth, backend data layer, and the team's CI setup.\n\n`Python` `FastAPI` `Keycloak` `Linux` `Docker`"
     },
     {
       "id": "government-of-ontario",
       "kind": "paper",
-      "x": 500, "y": 60, "w": 400, "rotation": -1.8, "z": 8,
+      "x": 470,
+      "y": -560,
+      "w": 400,
+      "rotation": 0.7,
+      "z": 8,
+      "pin": {
+        "x": 0.04,
+        "y": 0.04
+      },
       "title": "Government of Ontario",
-      "image": { "url": "/logo-ontario.png", "alt": "Government of Ontario logo" },
+      "image": {
+        "url": "/logo-ontario.png",
+        "alt": "Government of Ontario logo"
+      },
       "body": "**Software Developer Intern** · May – Aug 2026\n\nBuilt a workflow automation framework and CI pipeline for a public healthcare portal, including an AI-assisted reporter that helps diagnose failing builds.\n\n`TypeScript` `Playwright` `Node.js` `Azure DevOps` `Azure OpenAI` `SQL Server`"
     },
     {
       "id": "memento",
       "kind": "photo",
-      "x": -720, "y": 760, "w": 320, "rotation": -2.8, "z": 5,
+      "x": -860,
+      "y": 500,
+      "w": 300,
+      "rotation": 1.5,
+      "z": 6,
       "title": "Memento",
-      "image": { "url": "/proj-memento.png", "alt": "Memento knowledge graph view" },
+      "image": {
+        "url": "/proj-memento.png",
+        "alt": "Memento knowledge graph view"
+      },
       "href": "https://devpost.com/software/memento-mvyfio",
       "body": "AI-powered memory that turns docs, Claude Code sessions and PR history into institutional memory, served over MCP and explorable as a knowledge graph."
     },
     {
       "id": "resumakr",
       "kind": "photo",
-      "x": -330, "y": 680, "w": 300, "rotation": 1.9, "z": 6,
+      "x": -500,
+      "y": 500,
+      "w": 290,
+      "rotation": -1.7,
+      "z": 6,
       "title": "Resumakr",
-      "image": { "url": "/proj-resumakr.png", "alt": "Compiled resume PDF" },
+      "image": {
+        "url": "/proj-resumakr.png",
+        "alt": "Compiled resume PDF"
+      },
       "href": "https://github.com/syzygicality/jakes-resume-compiler",
       "body": "A LaTeX compiler microservice: a Go gRPC server on Azure that turns resume sources into PDFs quickly, with a lean container image."
     },
     {
       "id": "yycirrus",
       "kind": "photo",
-      "x": 40, "y": 740, "w": 320, "rotation": -1.1, "z": 7,
+      "x": 200,
+      "y": 500,
+      "w": 300,
+      "rotation": -0.9,
+      "z": 6,
       "title": "YYCirrus",
-      "image": { "url": "/proj-yycirrus.png", "alt": "k9s view of the YYCirrus cluster pods" },
+      "image": {
+        "url": "/proj-yycirrus.png",
+        "alt": "k9s view of the YYCirrus cluster pods"
+      },
       "href": "https://eddies-drawboards.notion.site/Cirrus-68bea9fd4de4823c9f3781da5aa4dc56",
       "body": "A multi-node K3s homelab hosting databases, APIs and side projects, deployed through GitOps with GitHub Actions and ArgoCD."
     },
     {
       "id": "hackplate",
       "kind": "photo",
-      "x": 430, "y": 640, "w": 300, "rotation": 2.6, "z": 6,
+      "x": -150,
+      "y": 500,
+      "w": 290,
+      "rotation": 0.7,
+      "z": 6,
       "title": "Hackplate",
-      "image": { "url": "/proj-hackplate.png", "alt": "fastapi-hackplate API docs" },
+      "image": {
+        "url": "/proj-hackplate.png",
+        "alt": "fastapi-hackplate API docs"
+      },
       "href": "https://github.com/syzygicality/fastapi-hackplate",
       "body": "An agent-first FastAPI meta-framework for rapid prototyping, with swappable backend plugins and a developer CLI."
     },
     {
       "id": "mcc-auth",
       "kind": "photo",
-      "x": 1010, "y": -180, "w": 290, "rotation": -2.4, "z": 5,
+      "x": 560,
+      "y": 500,
+      "w": 290,
+      "rotation": 1.5,
+      "z": 6,
       "title": "MCC Auth",
-      "image": { "url": "/proj-mcc-auth.png", "alt": "Raspberry Pi in its case, running the auth server" },
+      "image": {
+        "url": "/proj-mcc-auth.png",
+        "alt": "Raspberry Pi in its case, running the auth server"
+      },
       "href": "https://github.com/syzygicality/mcc-auth",
       "body": "A self-hosted Keycloak identity provider on a repurposed Linux machine, handling OAuth2/OIDC for UW Orbital's apps."
     },
     {
       "id": "note-coop",
       "kind": "sticky",
-      "color": "blush",
-      "x": 80, "y": -640, "w": 250, "rotation": 3.2, "z": 12,
+      "x": -330,
+      "y": -660,
+      "w": 250,
+      "rotation": 1.5,
+      "z": 12,
+      "pin": {
+        "x": 0.1,
+        "y": 0.92
+      },
       "title": "Now",
+      "color": "blush",
       "body": "Looking for my second co-op. If you're hiring, [say hi](mailto:eddie.wang1@uwaterloo.ca)!"
     }
   ],
   "threads": [
-    { "id": "t-orbital", "from": "home", "to": "uw-orbital" },
-    { "id": "t-ontario", "from": "home", "to": "government-of-ontario" },
-    { "id": "t-letter", "from": "home", "to": "letter" },
-    { "id": "t-toolbox", "from": "home", "to": "toolbox" },
-    { "id": "t-memento", "from": "home", "to": "memento" },
-    { "id": "t-resumakr", "from": "home", "to": "resumakr" },
-    { "id": "t-yycirrus", "from": "home", "to": "yycirrus" },
-    { "id": "t-hackplate", "from": "home", "to": "hackplate" },
-    { "id": "t-mcc", "from": "uw-orbital", "to": "mcc-auth" },
-    { "id": "t-homelab", "from": "yycirrus", "to": "mcc-auth" },
-    { "id": "t-now", "from": "note-coop", "to": "home" }
+    {
+      "id": "t-home-note-coop",
+      "from": "home",
+      "to": "note-coop"
+    },
+    {
+      "id": "t-note-coop-government-of-ontario",
+      "from": "note-coop",
+      "to": "government-of-ontario"
+    },
+    {
+      "id": "t-government-of-ontario-uw-orbital",
+      "from": "government-of-ontario",
+      "to": "uw-orbital"
+    },
+    {
+      "id": "t-uw-orbital-mcc-auth",
+      "from": "uw-orbital",
+      "to": "mcc-auth"
+    },
+    {
+      "id": "t-mcc-auth-yycirrus",
+      "from": "mcc-auth",
+      "to": "yycirrus"
+    },
+    {
+      "id": "t-yycirrus-hackplate",
+      "from": "yycirrus",
+      "to": "hackplate"
+    },
+    {
+      "id": "t-hackplate-resumakr",
+      "from": "hackplate",
+      "to": "resumakr"
+    },
+    {
+      "id": "t-resumakr-memento",
+      "from": "resumakr",
+      "to": "memento"
+    },
+    {
+      "id": "t-memento-toolbox",
+      "from": "memento",
+      "to": "toolbox"
+    },
+    {
+      "id": "t-toolbox-letter",
+      "from": "toolbox",
+      "to": "letter"
+    },
+    {
+      "id": "t-letter-home",
+      "from": "letter",
+      "to": "home"
+    }
   ]
 }

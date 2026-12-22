@@ -1,7 +1,7 @@
 'use client'
 
 import { memo } from 'react'
-import { type BoardItem, PIN_Y, itemSlug } from '@/lib/board'
+import { type BoardItem, itemSlug } from '@/lib/board'
 import { Markup, NoteLink, safeUrl } from '@/lib/markup'
 
 type Props = {
@@ -81,7 +81,6 @@ function Note({ item, selected, admin, zIndex }: Props) {
         width: item.w,
         zIndex,
         transform: `rotate(${item.rotation ?? 0}deg)`,
-        transformOrigin: `50% ${PIN_Y}px`,
       }}
     >
       <Body item={item} />

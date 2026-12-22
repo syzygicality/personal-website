@@ -82,7 +82,7 @@ body {
 .board.is-ready .world { opacity: 1; }
 
 .notes { position: absolute; left: 0; top: 0; z-index: 1; }
-.threads { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; z-index: 0; pointer-events: none; }
+.threads { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; z-index: 2; pointer-events: none; }
 .pins { position: absolute; left: 0; top: 0; z-index: 3; }
 
 .vignette {
@@ -264,26 +264,57 @@ body {
   transform-origin: 0 50%;
   z-index: -1;
 }
-.pin::after {
-  content: attr(data-label);
+.pin:hover { transform: scale(1.18); }
+.pin:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* Where a pin's strings lead. Sized for the screen, whatever the zoom. */
+.pin-wrap { position: absolute; width: 0; height: 0; }
+.pin-wrap:hover, .pin-wrap:focus-within { z-index: 10; }
+.pin-pop {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 8px);
+  left: 0;
+  bottom: 6px;
+  padding-bottom: 12px; /* a bridge, so the pointer can travel from pin to list */
   transform: translateX(-50%) scale(calc(1 / var(--zoom, 1)));
   transform-origin: 50% 100%;
-  padding: 4px 9px;
-  border-radius: 4px;
-  background: rgba(32, 26, 22, .9);
-  color: #f6f1e7;
-  font: 12px/1.3 var(--mono);
-  white-space: nowrap;
-  pointer-events: none;
   opacity: 0;
+  pointer-events: none;
   transition: opacity .15s;
+  cursor: default;
 }
-.pin:hover { transform: scale(1.18); }
-.pin:hover::after, .pin:focus-visible::after { opacity: 1; }
-.pin:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.pin-wrap:hover .pin-pop, .pin-pop:focus-within { opacity: 1; pointer-events: auto; }
+.board.is-threading .pin-pop, .pin.is-dragging + .pin-pop { display: none; }
+.pin-pop-card {
+  min-width: 120px;
+  max-width: 280px;
+  padding: 4px;
+  border-radius: 7px;
+  background: rgba(32, 26, 22, .92);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .5);
+  color: #f6f1e7;
+  font: 12px/1.35 var(--mono);
+}
+.pin-pop button {
+  display: block;
+  width: 100%;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.pin-pop button:hover, .pin-pop button:focus-visible { background: rgba(255, 255, 255, .13); outline: none; }
+.pin-pop-summary { display: block; padding: 5px 9px; white-space: nowrap; }
+.pin-pop-summary em { font-style: normal; opacity: .6; }
+.pin-pop-list { display: none; margin: 0; padding: 0; list-style: none; }
+.pin-pop.is-multi .pin-pop-card:hover .pin-pop-list, .pin-pop.is-multi:focus-within .pin-pop-list { display: block; }
+.pin-pop.is-multi .pin-pop-card:hover .pin-pop-summary, .pin-pop.is-multi:focus-within .pin-pop-summary { display: none; }
 .pin-letter { --head: #b08a3c; --hi: #f3dc9c; --lo: #6f5420; }
 .pin-sticky { --head: #2f6d78; --hi: #9fd2d8; --lo: #183c43; }
 .pin-photo { --head: #2b2a28; --hi: #8d8a84; --lo: #0d0d0c; }
@@ -301,6 +332,8 @@ body {
 /* ─── Admin on the board ─── */
 
 .board.is-admin .note { cursor: move; }
+.board.is-admin:not(.is-threading) .pin { cursor: grab; }
+.board.is-admin .pin.is-dragging { cursor: grabbing; transform: scale(1.3); }
 .note.is-selected { outline: 2px dashed rgba(43, 38, 33, .6); outline-offset: 8px; }
 .resize-handle {
   position: absolute;
@@ -585,3 +618,5 @@ body {
 .offline-kicker { margin: 0 0 6px; font: 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
 .offline-card .note-title { font-size: 36px; }
 .offline-card p { margin: 0 0 22px; color: var(--ink-soft); }
+.field-note.pin-note { margin: 0; flex: 1; }
+.pin-wrap.is-below .pin-pop { bottom: auto; top: 6px; padding: 12px 0 0; transform-origin: 50% 0; }

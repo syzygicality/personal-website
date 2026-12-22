@@ -270,6 +270,14 @@ export function Inspector(p: InspectorProps) {
           </div>
         </div>
 
+        <div className="field">
+          <span>Pin</span>
+          <div className="row">
+            <p className="field-note pin-note">{item.pin ? 'Moved. Drag the pin on the board to place it.' : 'Top centre. Drag the pin on the board to move it.'}</p>
+            {item.pin && <button type="button" className="btn" onClick={() => p.onPatch({ pin: undefined })}>Reset</button>}
+          </div>
+        </div>
+
         <label className="field">
           <span>Width</span>
           <input type="number" min={MIN_WIDTH} max={MAX_WIDTH} step={10} value={item.w} onChange={e => p.onPatch({ w: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Number(e.target.value) || item.w)) }, key('w'))} />
