@@ -30,7 +30,8 @@ export class Camera {
   constructor(
     private viewport: HTMLElement,
     private world: HTMLElement,
-    private tile = 256,
+    /** World sizes of the background layers, in the order they're listed. */
+    private tiles: number[] = [CORK_TILE],
   ) {}
 
   get view(): View {
@@ -59,9 +60,8 @@ export class Camera {
 
   apply() {
     this.world.style.transform = `translate3d(${this.x}px, ${this.y}px, 0) scale(${this.s})`
-    const t = this.tile * this.s
-    this.viewport.style.backgroundSize = `${t}px ${t}px`
-    this.viewport.style.backgroundPosition = `${this.x}px ${this.y}px`
+    this.viewport.style.backgroundSize = this.tiles.map(t => `${t * this.s}px ${t * this.s}px`).join(', ')
+    this.viewport.style.backgroundPosition = this.tiles.map(() => `${this.x}px ${this.y}px`).join(', ')
     // Promote the world to its own layer only while it moves; dropping it after
     // lets the browser redraw text crisply at the new zoom.
     this.world.style.willChange = 'transform'
@@ -222,38 +222,5 @@ export class Camera {
   }
 }
 
-/** A cork texture tile, drawn once on a canvas: cheap to scale every frame. */
-export function corkTile(size = 256): string {
-  if (typeof document === 'undefined') return ''
-  const c = document.createElement('canvas')
-  c.width = c.height = size
-  const g = c.getContext('2d')
-  if (!g) return ''
-  g.fillStyle = '#b98d5e'
-  g.fillRect(0, 0, size, size)
-  // Seeded so the texture is the same on every visit.
-  let seed = 7
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
-  const tones = ['#a37748', '#c79c6b', '#8f6539', '#d3ab7c', '#9c6f42', '#b2834f']
-  for (let i = 0; i < 2600; i++) {
-    const x = rnd() * size
-    const y = rnd() * size
-    const r = 0.4 + rnd() * rnd() * 3.2
-    g.globalAlpha = 0.18 + rnd() * 0.45
-    g.fillStyle = tones[Math.floor(rnd() * tones.length)]
-    g.beginPath()
-    // Wrap around the edges so tiles join without seams.
-    for (const [ox, oy] of [[0, 0], [-size, 0], [size, 0], [0, -size], [0, size]]) {
-      g.moveTo(x + ox + r, y + oy)
-      g.ellipse(x + ox, y + oy, r, r * (0.6 + rnd() * 0.6), rnd() * Math.PI, 0, Math.PI * 2)
-    }
-    g.fill()
-  }
-  for (let i = 0; i < 260; i++) {
-    g.globalAlpha = 0.25 + rnd() * 0.35
-    g.fillStyle = rnd() > 0.5 ? '#6f4a26' : '#e2bf92'
-    g.fillRect(rnd() * size, rnd() * size, 1 + rnd() * 1.5, 1 + rnd() * 1.5)
-  }
-  g.globalAlpha = 1
-  return c.toDataURL('image/png')
-}
+/** World size of the cork texture's tile (public/cork, made by scripts/cork-texture.html). */
+export const CORK_TILE = 512

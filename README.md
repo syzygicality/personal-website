@@ -46,6 +46,8 @@ ADMIN_PASSWORD=change-me npm run dev
 
 Without `BLOB_READ_WRITE_TOKEN` the board and images are kept in `.data/` (git-ignored). On first load, the board starts from `src/lib/seed.json`. To develop against the real store, `vercel env pull .env.local`.
 
+The cork in `public/cork/` is drawn by `scripts/cork-texture.html`: open it in a browser, adjust, and save the file over the old one.
+
 ## Configuration
 
 | Variable | Default | |

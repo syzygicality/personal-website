@@ -1,0 +1,141 @@
+<!doctype html>
+<!--
+  Draws the board's cork texture. Open this file in a browser and use the button
+  to save public/cork/cork.webp. It's drawn
+  here once rather than in the page, where it would cost every visitor a few
+  hundred milliseconds of main-thread time.
+-->
+<meta charset="utf-8" />
+<title>Cork texture</title>
+<style>
+  body { margin: 0; font: 14px system-ui; background: #222; color: #eee; }
+  p { padding: 12px 16px; margin: 0; }
+  #preview { height: calc(100vh - 46px); background-repeat: repeat; }
+</style>
+<p>
+  <button id="cork">Save cork.webp</button>
+  <span id="info"></span>
+</p>
+<div id="preview"></div>
+<script>
+/**
+ * A cork texture tile, drawn once on a canvas: cheap to scale every frame.
+ * Built the way agglomerated cork is: pressed granules of mixed tone, each
+ * catching a little light on one side and casting into the gaps on the other,
+ * with dark pores between them and a slow, blotchy unevenness across the sheet.
+ * Seeded, so the board looks the same on every visit, and wrapped so tiles join
+ * without seams. `size` is in world pixels; it's drawn at twice that.
+ */
+function corkTile(size = 512) {
+  const S = size * 2
+  const c = document.createElement('canvas')
+  c.width = c.height = S
+  const g = c.getContext('2d', { willReadFrequently: true })
+
+  let seed = 7
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+  const between = (a, b) => a + rnd() * (b - a)
+  /** Draw at every offset where the shape crosses an edge, so the tile wraps. */
+  const wrapped = (x, y, r, draw) => {
+    for (const ox of [-S, 0, S])
+      for (const oy of [-S, 0, S]) {
+        const px = x + ox
+        const py = y + oy
+        if (px + r >= 0 && px - r <= S && py + r >= 0 && py - r <= S) draw(px, py)
+      }
+  }
+  const blob = (x, y, pts) => {
+    g.beginPath()
+    pts.forEach(([dx, dy], i) => (i ? g.lineTo(x + dx, y + dy) : g.moveTo(x + dx, y + dy)))
+    g.closePath()
+    g.fill()
+  }
+
+  // The bed the granules sit in: darker than they are, so gaps read as depth.
+  g.fillStyle = '#9a6e43'
+  g.fillRect(0, 0, S, S)
+
+  // Granules, largest first so smaller ones settle into the gaps.
+  const count = 34000
+  for (let i = 0; i < count; i++) {
+    const t = i / count
+    const r = (1 - t) * between(4.5, 8) + t * between(2.5, 4.5)
+    const x = rnd() * S
+    const y = rnd() * S
+    const sides = 5 + Math.floor(rnd() * 4)
+    const turn = rnd() * Math.PI * 2
+    const squash = between(0.6, 1)
+    const pts = []
+    for (let k = 0; k < sides; k++) {
+      const a = turn + (k / sides) * Math.PI * 2 + between(-0.35, 0.35)
+      const d = r * between(0.7, 1.15)
+      pts.push([Math.cos(a) * d, Math.sin(a) * d * squash])
+    }
+    const hue = between(26, 34)
+    const sat = between(34, 46)
+    const light = rnd() < 0.1 ? between(35, 41) : rnd() < 0.1 ? between(58, 65) : between(43, 56)
+    wrapped(x, y, r * 1.3 + 2, (px, py) => {
+      g.globalAlpha = 0.4
+      g.fillStyle = `hsl(${hue} ${sat}% ${light * 0.55}%)`
+      blob(px + 1.1, py + 1.5, pts) // shadow into the gap
+      g.globalAlpha = 1
+      g.fillStyle = `hsl(${hue} ${sat}% ${light}%)`
+      blob(px, py, pts)
+      g.globalAlpha = 0.22
+      g.fillStyle = `hsl(${hue + 3} ${sat + 6}% ${Math.min(light + 13, 78)}%)`
+      blob(px - r * 0.18, py - r * 0.22, pts.map(([a, b]) => [a * 0.55, b * 0.55])) // lit face
+    })
+  }
+
+  // Pores and crevices between granules.
+  g.fillStyle = '#3e2611'
+  for (let i = 0; i < 2600; i++) {
+    const x = rnd() * S
+    const y = rnd() * S
+    const r = between(0.5, 1.3) + (rnd() < 0.08 ? between(0.8, 1.8) : 0)
+    const stretch = between(1, 2.6)
+    const rot = rnd() * Math.PI
+    g.globalAlpha = between(0.3, 0.65)
+    wrapped(x, y, r * stretch, (px, py) => {
+      g.beginPath()
+      g.ellipse(px, py, r * stretch, r, rot, 0, Math.PI * 2)
+      g.fill()
+    })
+  }
+  // Pale flecks.
+  g.fillStyle = '#efd3a4'
+  for (let i = 0; i < 600; i++) {
+    g.globalAlpha = between(0.15, 0.4)
+    g.fillRect(rnd() * S, rnd() * S, between(0.8, 2), between(0.8, 2))
+  }
+
+  // Fine grain, so flat areas never look painted.
+  g.globalAlpha = 1
+  const img = g.getImageData(0, 0, S, S)
+  const d = img.data
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rnd() - 0.5) * 16
+    d[i] += n
+    d[i + 1] += n * 0.92
+    d[i + 2] += n * 0.8
+  }
+  g.putImageData(img, 0, 0)
+
+  return c
+}
+
+const t0 = performance.now()
+const cork = corkTile()
+document.getElementById('info').textContent = `drawn in ${Math.round(performance.now() - t0)} ms; preview at 1:1 board scale`
+const preview = document.getElementById('preview')
+preview.style.backgroundImage = `url(${cork.toDataURL('image/webp', 0.8)})`
+preview.style.backgroundSize = '512px 512px'
+const save = (canvas, type, quality, name) => () =>
+  canvas.toBlob(blob => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = name
+    a.click()
+  }, type, quality)
+document.getElementById('cork').onclick = save(cork, 'image/webp', 0.8, 'cork.webp')
+</script>

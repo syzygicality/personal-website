@@ -7,7 +7,7 @@
 */
 
 :root {
-  --cork: #b98d5e;
+  --cork: #a77a4b;
   --ink: #2b2621;
   --ink-soft: #625a50;
   --ink-faint: rgba(43, 38, 33, .14);
@@ -62,6 +62,8 @@ body {
   inset: 0;
   overflow: hidden;
   background-color: var(--cork);
+  /* Sizes and positions come from the camera (src/lib/camera.ts). */
+  background-image: url(/cork/cork.webp);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -69,6 +71,17 @@ body {
   cursor: grab;
 }
 .board:active { cursor: grabbing; }
+/* Room light: a little brighter where you're looking, falling off toward the frame.
+   Fixed to the screen, beneath the notes. */
+.board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 42%, rgba(255, 228, 185, .10), transparent 70%),
+    radial-gradient(ellipse 120% 110% at 50% 45%, transparent 55%, rgba(35, 18, 4, .32) 100%);
+}
 .board-loading { cursor: progress; }
 
 .world {

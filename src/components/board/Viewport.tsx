@@ -2,7 +2,7 @@
 
 import { type MutableRefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { type Board, type BoardItem, type PinSpot, MAX_WIDTH, MIN_WIDTH, toPinSpot } from '@/lib/board'
-import { Camera, corkTile } from '@/lib/camera'
+import { Camera, CORK_TILE } from '@/lib/camera'
 import Note from './Note'
 import { type Heights, Pins, Threads } from './Strings'
 
@@ -76,10 +76,9 @@ export default function Viewport(props: Props) {
 
   useEffect(() => {
     const vp = viewportRef.current!
-    const cam = new Camera(vp, worldRef.current!)
+    // The cork is set in CSS; the camera scrolls and scales it.
+    const cam = new Camera(vp, worldRef.current!, [CORK_TILE])
     cameraRef.current = cam
-    const tile = corkTile()
-    if (tile) vp.style.backgroundImage = `url(${tile})`
     cam.apply()
 
     const pointers = new Map<number, Pt>()
