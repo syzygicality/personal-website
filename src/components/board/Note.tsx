@@ -15,7 +15,7 @@ function NoteImage({ item }: { item: BoardItem }) {
   const url = item.image && safeUrl(item.image.url)
   if (!url) return null
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className="note-img" src={url} alt={item.image?.alt ?? ''} draggable={false} decoding="async" />
+  return <img className="note-img" src={url} alt={item.image?.alt || item.title || ''} draggable={false} decoding="async" />
 }
 
 function Title({ item, as: As = 'h2' }: { item: BoardItem; as?: 'h2' | 'h3' }) {
@@ -25,6 +25,8 @@ function Title({ item, as: As = 'h2' }: { item: BoardItem; as?: 'h2' | 'h3' }) {
 
 function Body({ item }: { item: BoardItem }) {
   switch (item.kind) {
+    case 'image':
+      return item.image ? <NoteImage item={item} /> : <div className="photo-empty">no image yet</div>
     case 'photo': {
       const href = item.href && safeUrl(item.href)
       return (

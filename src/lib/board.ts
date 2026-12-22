@@ -1,7 +1,8 @@
 // The board document, shared by the pages and the API routes. sanitize() is
 // the single reading of it: unknown or missing fields fall back to defaults.
 
-export type ItemKind = 'paper' | 'sticky' | 'letter' | 'photo'
+/** photo: a captioned polaroid. image: just the picture, as dropped in. */
+export type ItemKind = 'paper' | 'sticky' | 'letter' | 'photo' | 'image'
 
 export type StickyColor = 'butter' | 'blush' | 'sage' | 'sky' | 'peach'
 
@@ -37,18 +38,19 @@ export type Board = {
   threads: Thread[]
 }
 
-export const KINDS: ItemKind[] = ['paper', 'letter', 'sticky', 'photo']
+export const KINDS: ItemKind[] = ['paper', 'letter', 'sticky', 'photo', 'image']
 
 export const KIND_LABEL: Record<ItemKind, string> = {
   paper: 'Paper',
   letter: 'Letter',
   sticky: 'Sticky',
   photo: 'Photo',
+  image: 'Image',
 }
 
 export const STICKY_COLORS: StickyColor[] = ['butter', 'blush', 'sage', 'sky', 'peach']
 
-export const DEFAULT_WIDTH: Record<ItemKind, number> = { paper: 520, letter: 440, sticky: 280, photo: 300 }
+export const DEFAULT_WIDTH: Record<ItemKind, number> = { paper: 520, letter: 440, sticky: 280, photo: 300, image: 360 }
 
 export const MIN_WIDTH = 160
 export const MAX_WIDTH = 1400

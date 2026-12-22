@@ -5,7 +5,7 @@ import {
   ApiError, API_URL, checkSession, fetchBoard, getToken, login, readCache, saveBoard, setToken, uploadImage, writeCache,
 } from '@/lib/api'
 import {
-  type Board, type BoardItem, type ItemKind, DEFAULT_WIDTH, findBySlug, homeItem, itemSlug, newId, sanitize, threadsOf, tiltFor,
+  type Board, type BoardItem, type ItemKind, DEFAULT_WIDTH, MAX_WIDTH, MIN_WIDTH, findBySlug, homeItem, itemSlug, newId, sanitize, threadsOf, tiltFor,
 } from '@/lib/board'
 import type { Camera } from '@/lib/camera'
 import { LinkContext } from '@/lib/markup'
@@ -22,6 +22,7 @@ const TEMPLATES: Record<ItemKind, Partial<BoardItem>> = {
   letter: { title: 'Dear reader,', body: 'A few lines, in faded ink.\n\n— Eddie' },
   sticky: { title: 'Note', body: 'Remember…', color: 'butter' },
   photo: { title: 'Caption', body: '' },
+  image: {},
 }
 
 const isTyping = () => {
@@ -342,7 +343,7 @@ export default function BoardApp({ admin = false, initial }: { admin?: boolean; 
   const addItem = useCallback(
     (kind: ItemKind, at?: { x: number; y: number }, extra: Partial<BoardItem> = {}) => {
       const id = newId()
-      const w = DEFAULT_WIDTH[kind]
+      const w = extra.w ?? DEFAULT_WIDTH[kind]
       const c = at ?? viewCenter()
       const item: BoardItem = { id, kind, x: Math.round(c.x - w / 2), y: Math.round(c.y - 80), w, rotation: tiltFor(id), z: topZ() + 1, ...TEMPLATES[kind], ...extra }
       update(b => ({ ...b, items: [...b.items, item] }))
@@ -409,8 +410,17 @@ export default function BoardApp({ admin = false, initial }: { admin?: boolean; 
       let dx = 0
       for (const f of files) {
         try {
+          // Shown at its own size, up to a sensible width.
+          const natural = await createImageBitmap(f)
+            .then(b => {
+              const width = b.width // read before close(), which zeroes it
+              b.close()
+              return width
+            })
+            .catch(() => DEFAULT_WIDTH.image)
+          const w = Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.min(natural, 480))))
           const url = await upload(f)
-          addItem('photo', { x: at.x + dx, y: at.y + 80 + dx }, { image: { url, alt: '' }, title: f.name.replace(/\.[^.]+$/, '') })
+          addItem('image', { x: at.x + dx, y: at.y + 80 + dx }, { w, image: { url, alt: '' }, title: f.name.replace(/\.[^.]+$/, '') })
           dx += 40
         } catch {}
       }
@@ -636,6 +646,7 @@ export default function BoardApp({ admin = false, initial }: { admin?: boolean; 
           canUndo={past.current.length > 0}
           canRedo={future.current.length > 0}
           onAdd={k => addItem(k)}
+          onAddImages={files => void onDropFiles(files, viewCenter())}
           onThreadMode={setThreadMode}
           onUndo={undo}
           onRedo={redo}

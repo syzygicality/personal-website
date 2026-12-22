@@ -73,22 +73,43 @@ export function Toolbar(props: {
   canUndo: boolean
   canRedo: boolean
   onAdd: (k: ItemKind) => void
+  onAddImages: (files: File[]) => void
   onThreadMode: (on: boolean) => void
   onUndo: () => void
   onRedo: () => void
   onSignOut: () => void
 }) {
   const { editable, saveState, threadMode, armed } = props
+  const pick = useRef<HTMLInputElement>(null)
   return (
     <>
       <nav className="toolbar" data-ui aria-label="Board tools">
         <span className="toolbar-label">Add</span>
         {KINDS.map(k => (
-          <button key={k} type="button" className={`tool tool-${k}`} disabled={!editable} onClick={() => props.onAdd(k)}>
+          <button
+            key={k}
+            type="button"
+            className={`tool tool-${k}`}
+            disabled={!editable}
+            onClick={() => (k === 'image' ? pick.current?.click() : props.onAdd(k))}
+            title={k === 'image' ? 'Upload an image (or drop / paste one onto the board)' : undefined}
+          >
             <span className="tool-swatch" aria-hidden="true" />
             {KIND_LABEL[k]}
           </button>
         ))}
+        <input
+          ref={pick}
+          type="file"
+          accept="image/png,image/jpeg,image/gif,image/webp,image/avif"
+          multiple
+          hidden
+          onChange={e => {
+            const files = [...(e.target.files ?? [])]
+            e.target.value = ''
+            if (files.length) props.onAddImages(files)
+          }}
+        />
         <span className="toolbar-sep" />
         <button
           type="button"
@@ -198,17 +219,21 @@ export function Inspector(p: InspectorProps) {
           </button>
         </p>
 
-        <label className="field">
-          <span>Text</span>
-          <textarea rows={item.kind === 'photo' ? 4 : 9} value={item.body ?? ''} onChange={e => p.onPatch({ body: e.target.value }, key('body'))} />
-        </label>
-        <details className="cheats">
-          <summary>Formatting</summary>
-          <p>
-            <code>**bold**</code> <code>*italic*</code> <code>`tag`</code> <code>[text](https://…)</code> <code>[text](#note-title)</code> <code>![alt](image url)</code>, and lines
-            starting with <code>#</code>, <code>-</code>, <code>&gt;</code> or <code>---</code>.
-          </p>
-        </details>
+        {item.kind !== 'image' && (
+          <>
+            <label className="field">
+              <span>Text</span>
+              <textarea rows={item.kind === 'photo' ? 4 : 9} value={item.body ?? ''} onChange={e => p.onPatch({ body: e.target.value }, key('body'))} />
+            </label>
+            <details className="cheats">
+              <summary>Formatting</summary>
+              <p>
+                <code>**bold**</code> <code>*italic*</code> <code>`tag`</code> <code>[text](https://…)</code> <code>[text](#note-title)</code> <code>![alt](image url)</code>, and lines
+                starting with <code>#</code>, <code>-</code>, <code>&gt;</code> or <code>---</code>.
+              </p>
+            </details>
+          </>
+        )}
 
         {item.kind === 'sticky' && (
           <div className="field">

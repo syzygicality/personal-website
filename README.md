@@ -29,7 +29,7 @@ server-sent events.
 
 Drag to pan, scroll or pinch to zoom (a two-finger trackpad scroll pans; ⌘/Ctrl-scroll zooms). Click a **pin** to fly along its string to the note at the other end; click again to follow the next string. Every note has an address from its title, so `/#memento` opens the board focused on Memento, and `[text](#memento)` in any note links there. `0` returns home, `+`/`−` zoom, and the arrow keys pan.
 
-In `/admin`: add Paper, Letter, Sticky or Photo notes from the toolbar; drag to move; drag the corner handle to resize; drag a pin to move it anywhere on its note; select a note to edit its text, image, tilt, colour and strings in the side panel. **String** mode ties two pins together. Drop or paste images onto the board to pin them as photos (they're scaled down in the browser first). ⌘Z / ⇧⌘Z undo and redo, ⌫ deletes, ⌘D duplicates. Changes save automatically. Links inside notes need ⌘/Ctrl-click while editing.
+In `/admin`: add Paper, Letter, Sticky or Photo (a captioned polaroid) notes, or an Image, from the toolbar; drag to move; drag the corner handle to resize; drag a pin to move it anywhere on its note; select a note to edit its text, image, tilt, colour and strings in the side panel. **String** mode ties two pins together. Images you drop, paste or add with the Image button are pinned up as they are, with no frame, at their own width up to 480 px (they're scaled down in the browser before uploading). ⌘Z / ⇧⌘Z undo and redo, ⌫ deletes, ⌘D duplicates. Changes save automatically. Links inside notes need ⌘/Ctrl-click while editing.
 
 Note text is a small Markdown: `**bold**`, `*italic*`, `` `tag` ``, `[text](url)`, `[text](#note-title)`, `![alt](image url)`, and lines starting with `#`, `-`, `>` or `---`.
 
